@@ -154,12 +154,49 @@ Builds with **0 TypeScript and 0 ESLint errors**.
 
 ---
 
-## 🌐 Deploy to Vercel
+## 🌐 How to Push to GitHub & Deploy to Vercel
 
-1. Push this repository to GitHub or GitLab.
-2. Import the project into your [Vercel Dashboard](https://vercel.com).
-3. The framework preset is automatically detected as **Next.js**.
-4. Click **Deploy**. No external database provisioning or environment variables are required.
+### Step 1: Push to GitHub
+1. Create a new empty repository on [GitHub](https://github.com/new) (e.g. `smart-roster-management`). Do **not** initialize with README or license.
+2. In your terminal inside this project directory, run:
+```bash
+# Add your GitHub repository as remote origin (replace with your repo URL)
+git remote add origin https://github.com/<YOUR_GITHUB_USERNAME>/<YOUR_REPO_NAME>.git
+
+# Push code to main branch
+git branch -M main
+git push -u origin main
+```
+
+---
+
+### Step 2: Deploy to Vercel
+
+#### Option A: Via Vercel Web Dashboard (Recommended - 1 Click)
+1. Go to [vercel.com](https://vercel.com) and log in.
+2. Click **"Add New..."** &rarr; **"Project"**.
+3. Select your GitHub repository (`smart-roster-management`) and click **"Import"**.
+4. Vercel automatically detects Next.js:
+   - **Framework Preset:** `Next.js`
+   - **Root Directory:** `./`
+   - **Build Command:** `npm run build`
+   - **Output Directory:** `.next`
+5. Click **"Deploy"**.
+6. In ~45 seconds, your production URL will be live!
+
+#### Option B: Via Vercel CLI
+```bash
+# Install Vercel CLI if not already installed
+npm i -g vercel
+
+# Deploy directly from terminal
+vercel
+
+# Deploy to production
+vercel --prod
+```
+
+> **Zero Configuration Guarantee:** No database provisioning, connection strings, or environment variables are needed. The system is 100% self-contained and ready to run immediately.
 
 ---
 
