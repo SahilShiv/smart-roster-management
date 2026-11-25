@@ -10,7 +10,6 @@ import {
   Search,
   Filter,
   Download,
-  ShieldAlert,
   X,
 } from 'lucide-react';
 
@@ -22,13 +21,10 @@ export default function TopControlBar() {
     pods,
     filterPodId,
     setFilterPodId,
-    filterSeverity,
-    setFilterSeverity,
     searchQuery,
     setSearchQuery,
     employees,
     entries,
-    conflicts,
     notify,
   } = useRoster();
 
@@ -50,37 +46,33 @@ export default function TopControlBar() {
 
   const handleExport = () => {
     exportRosterToCSV(year, month, employees, pods, entries);
-    notify('CSV Export Ready', `Downloaded roster for ${MONTH_NAMES[month - 1]} ${year}.`, 'info');
+    notify('Roster Downloaded', `Exported CSV for ${MONTH_NAMES[month - 1]} ${year}`, 'info');
   };
 
-  const criticalGaps = conflicts.filter((c) => c.severity === 'CRITICAL_COVERAGE_GAP').length;
-
   return (
-    <div className="bg-white border border-slate-200/90 rounded-xl p-3 mb-6 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
-      {/* Month / Year Navigator */}
-      <div className="flex items-center gap-2">
-        <div className="flex items-center bg-slate-100/90 rounded-lg p-0.5 border border-slate-200">
-          <button
-            onClick={handlePrevMonth}
-            title="Previous Month"
-            className="p-1.5 rounded-md hover:bg-white text-slate-600 hover:text-slate-900 transition-colors shadow-2xs"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-          <div className="px-3 text-xs font-bold text-slate-900 tracking-wide min-w-[130px] text-center select-none">
-            {MONTH_NAMES[month - 1]} {year}
-          </div>
-          <button
-            onClick={handleNextMonth}
-            title="Next Month"
-            className="p-1.5 rounded-md hover:bg-white text-slate-600 hover:text-slate-900 transition-colors shadow-2xs"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
+    <div className="bg-white border border-slate-200 rounded-xl p-3 mb-5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+      {/* 1. Month Navigation */}
+      <div className="flex items-center gap-1.5 bg-slate-100 rounded-lg p-1">
+        <button
+          onClick={handlePrevMonth}
+          className="p-1 rounded hover:bg-white text-slate-600 hover:text-slate-900 transition-colors"
+          title="Previous Month"
+        >
+          <ChevronLeft className="w-4 h-4" />
+        </button>
+        <div className="px-3 text-xs font-bold text-slate-800 min-w-[120px] text-center select-none">
+          {MONTH_NAMES[month - 1]} {year}
         </div>
+        <button
+          onClick={handleNextMonth}
+          className="p-1 rounded hover:bg-white text-slate-600 hover:text-slate-900 transition-colors"
+          title="Next Month"
+        >
+          <ChevronRight className="w-4 h-4" />
+        </button>
       </div>
 
-      {/* Search Input */}
+      {/* 2. Simple Search */}
       <div className="flex-1 min-w-[200px] max-w-sm">
         <div className="relative">
           <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -88,67 +80,41 @@ export default function TopControlBar() {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search employee, brand, or skill..."
-            className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-8 pr-7 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 transition-all font-medium"
+            placeholder="Search staff, brand, or process..."
+            className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-8 pr-7 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-indigo-500 transition-all"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
             >
-              <X className="w-3 h-3" />
+              <X className="w-3.5 h-3.5" />
             </button>
           )}
         </div>
       </div>
 
-      {/* Filters & Export */}
-      <div className="flex items-center gap-2 flex-wrap">
-        {/* Pod Filter */}
-        <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs">
+      {/* 3. Pod Filter & CSV Export */}
+      <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs">
           <Filter className="w-3.5 h-3.5 text-slate-400" />
-          <span className="text-slate-500 font-medium">Pod:</span>
           <select
             value={filterPodId}
             onChange={(e) => setFilterPodId(e.target.value)}
-            className="bg-transparent text-slate-800 font-bold focus:outline-none cursor-pointer"
+            className="bg-transparent text-slate-700 font-semibold focus:outline-none cursor-pointer"
           >
-            <option value="ALL">All Pods</option>
-            {pods.map((pod) => (
-              <option key={pod.id} value={pod.id}>
-                {pod.name.split(' ')[1] || pod.name}
+            <option value="ALL">All Pods (4)</option>
+            {pods.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name.split('(')[0].trim()}
               </option>
             ))}
           </select>
         </div>
 
-        {/* Severity Filter */}
-        <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs">
-          <ShieldAlert className="w-3.5 h-3.5 text-slate-400" />
-          <span className="text-slate-500 font-medium">Conflicts:</span>
-          <select
-            value={filterSeverity}
-            onChange={(e) => setFilterSeverity(e.target.value)}
-            className="bg-transparent text-slate-800 font-bold focus:outline-none cursor-pointer"
-          >
-            <option value="ALL">All Shifts</option>
-            <option value="CRITICAL_COVERAGE_GAP" className="text-rose-600">
-              Coverage Gaps ({criticalGaps})
-            </option>
-            <option value="RULE_VIOLATION" className="text-amber-700">
-              Labor Violations
-            </option>
-            <option value="PREFERENCE_WARNING" className="text-indigo-600">
-              Preference Warnings
-            </option>
-          </select>
-        </div>
-
-        {/* CSV Export */}
         <button
           onClick={handleExport}
-          title="Export current monthly roster matrix to CSV"
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 hover:text-slate-900 border border-slate-200 transition-all shadow-2xs"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-200 transition-all shadow-2xs"
         >
           <Download className="w-3.5 h-3.5 text-slate-500" />
           <span>Export CSV</span>

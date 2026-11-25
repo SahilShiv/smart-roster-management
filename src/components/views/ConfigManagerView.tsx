@@ -144,10 +144,10 @@ export default function ConfigManagerView() {
         <div>
           <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
             <Sliders className="w-4 h-4 text-indigo-600" />
-            <span>Rule & Staff Configuration Manager</span>
+            <span>Settings & Team Configuration</span>
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Modify employees, brand operating calendars, process coverage requirements, and leaves without touching any code.
+            Manage operational rules, employee profiles, brand calendars, and approved leaves.
           </p>
         </div>
       </div>

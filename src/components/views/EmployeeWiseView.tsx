@@ -222,7 +222,7 @@ export default function EmployeeWiseView() {
           <div className="space-y-3">
             <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
               <HeartHandshake className="w-4 h-4 text-indigo-600" />
-              <span>Soft Preference Satisfaction</span>
+              <span>Weekly-Off Preferences</span>
             </h4>
 
             <div className="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs">

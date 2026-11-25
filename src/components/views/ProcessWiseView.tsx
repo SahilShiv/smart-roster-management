@@ -101,9 +101,17 @@ export default function ProcessWiseView() {
                 {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((day) => {
                   const dateStr = formatDateStr(year, month, day);
                   const dow = getDayOfWeek(dateStr);
+                  const isWeekend = dow === 0 || dow === 6;
                   return (
-                    <th key={day} className="p-1 text-center min-w-[34px]">
-                      <div className="text-[9px] text-slate-500">{DAY_NAMES[dow]}</div>
+                    <th
+                      key={day}
+                      className={`p-1 text-center min-w-[34px] ${
+                        isWeekend ? 'bg-slate-200/70 text-slate-900 font-semibold' : ''
+                      }`}
+                    >
+                      <div className={`text-[9px] ${dow === 0 ? 'text-rose-600 font-bold' : 'text-slate-500'}`}>
+                        {DAY_NAMES[dow]}
+                      </div>
                       <div className="font-bold">{day}</div>
                     </th>
                   );
@@ -136,11 +144,13 @@ export default function ProcessWiseView() {
 
                     {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((day) => {
                       const dateStr = formatDateStr(year, month, day);
+                      const dow = getDayOfWeek(dateStr);
+                      const isWeekend = dow === 0 || dow === 6;
                       const { isOperating } = isBrandOperatingOnDate(dateStr, brand, req, holidays);
 
                       if (!isOperating) {
                         return (
-                          <td key={day} className="p-1 text-center text-slate-400">
+                          <td key={day} className={`p-1 text-center text-slate-400 ${isWeekend ? 'bg-slate-50/70' : ''}`}>
                             <span className="text-[10px]">-</span>
                           </td>
                         );
@@ -156,11 +166,11 @@ export default function ProcessWiseView() {
                       const isShortfall = workingCount < req.minStaffRequired;
 
                       return (
-                        <td key={day} className="p-1 text-center">
+                        <td key={day} className={`p-1 text-center ${isWeekend ? 'bg-slate-50/70' : ''}`}>
                           <span
                             className={`w-6 h-6 rounded border text-[10px] font-bold inline-flex items-center justify-center ${
                               isShortfall
-                                ? 'bg-rose-100 text-rose-800 border-rose-300 animate-pulse font-extrabold'
+                                ? 'bg-rose-100 text-rose-800 border-rose-300 font-bold'
                                 : 'bg-emerald-100 text-emerald-800 border-emerald-300'
                             }`}
                           >

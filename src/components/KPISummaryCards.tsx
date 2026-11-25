@@ -5,149 +5,111 @@ import { useRoster } from '@/context/RosterContext';
 import {
   Users,
   Store,
-  CheckCircle2,
+  ShieldCheck,
   AlertTriangle,
-  Clock,
-  HeartHandshake,
+  ArrowRight,
+  CheckCircle2,
 } from 'lucide-react';
 
 export default function KPISummaryCards() {
-  const { kpis, setFilterSeverity, setActiveTab, setQuickFilter } = useRoster();
+  const { kpis, conflicts, setActiveConflictDrawer } = useRoster();
+
+  const criticalGaps = conflicts.filter((c) => c.severity === 'CRITICAL_COVERAGE_GAP');
+  const firstCriticalGap = criticalGaps[0];
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
-      {/* 1. Total Staff */}
-      <div className="p-4 rounded-xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between hover:border-slate-300 transition-colors">
-        <div className="flex items-center justify-between text-slate-500 mb-2">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Staff</span>
-          <div className="p-1.5 rounded-lg bg-indigo-50 text-indigo-700">
-            <Users className="w-3.5 h-3.5" />
+    <div className="space-y-3 mb-6">
+      {/* Top 3 Clean Stat Cards + Action Banner */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+        {/* Stat 1: Total Staff */}
+        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shrink-0">
+            <Users className="w-5 h-5" />
+          </div>
+          <div>
+            <div className="text-xs font-medium text-slate-500">Active Staff</div>
+            <div className="text-xl font-bold text-slate-900 tracking-tight">{kpis.totalEmployees} Employees</div>
+            <div className="text-[11px] text-slate-400">Across 4 Operational Pods</div>
           </div>
         </div>
-        <div>
-          <div className="text-2xl font-extrabold text-slate-900 tracking-tight tabular-nums">{kpis.totalEmployees}</div>
-          <div className="text-[11px] text-slate-500 mt-0.5 font-medium">4 Pods &bull; 4 Pod Leads</div>
-        </div>
-      </div>
 
-      {/* 2. Total Brands */}
-      <div className="p-4 rounded-xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between hover:border-slate-300 transition-colors">
-        <div className="flex items-center justify-between text-slate-500 mb-2">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Brands Managed</span>
-          <div className="p-1.5 rounded-lg bg-purple-50 text-purple-700">
-            <Store className="w-3.5 h-3.5" />
+        {/* Stat 2: Brands Managed */}
+        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-lg bg-purple-50 border border-purple-100 flex items-center justify-center text-purple-600 shrink-0">
+            <Store className="w-5 h-5" />
+          </div>
+          <div>
+            <div className="text-xs font-medium text-slate-500">D2C Brands</div>
+            <div className="text-xl font-bold text-slate-900 tracking-tight">{kpis.totalBrands} Partner Brands</div>
+            <div className="text-[11px] text-slate-400">12 Dedicated &bull; 3 Multi-agent</div>
           </div>
         </div>
-        <div>
-          <div className="text-2xl font-extrabold text-slate-900 tracking-tight tabular-nums">{kpis.totalBrands}</div>
-          <div className="text-[11px] text-slate-500 mt-0.5 font-medium">12 Dedicated &bull; 3 Shared</div>
-        </div>
-      </div>
 
-      {/* 3. Coverage Health % */}
-      <div className="p-4 rounded-xl bg-white border border-slate-200/90 shadow-2xs flex flex-col justify-between hover:border-slate-300 transition-colors">
-        <div className="flex items-center justify-between text-slate-500 mb-2">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">SLA Coverage</span>
+        {/* Stat 3: Coverage Health */}
+        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs flex items-center gap-3.5">
           <div
-            className={`p-1.5 rounded-lg ${
+            className={`w-11 h-11 rounded-lg border flex items-center justify-center shrink-0 ${
               kpis.coverageHealthPercent >= 95
-                ? 'bg-emerald-50 text-emerald-700'
-                : kpis.coverageHealthPercent >= 80
-                ? 'bg-amber-50 text-amber-700'
-                : 'bg-rose-50 text-rose-700'
+                ? 'bg-emerald-50 border-emerald-100 text-emerald-600'
+                : 'bg-amber-50 border-amber-100 text-amber-600'
             }`}
           >
-            <CheckCircle2 className="w-3.5 h-3.5" />
+            <ShieldCheck className="w-5 h-5" />
+          </div>
+          <div className="flex-1">
+            <div className="text-xs font-medium text-slate-500">Client Coverage</div>
+            <div className="text-xl font-bold text-slate-900 tracking-tight">
+              {kpis.coverageHealthPercent}% SLA Met
+            </div>
+            <div className="w-full bg-slate-100 rounded-full h-1.5 mt-1.5 overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-300 ${
+                  kpis.coverageHealthPercent >= 95 ? 'bg-emerald-500' : 'bg-amber-500'
+                }`}
+                style={{ width: `${kpis.coverageHealthPercent}%` }}
+              />
+            </div>
           </div>
         </div>
-        <div>
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-extrabold text-slate-900 tracking-tight tabular-nums">{kpis.coverageHealthPercent}%</span>
-            <span className="text-[10px] text-slate-400 font-semibold">Protected</span>
+
+        {/* Stat 4 / Action Alert Banner: Shows exact issue if any */}
+        {firstCriticalGap ? (
+          <div
+            onClick={() => setActiveConflictDrawer(firstCriticalGap)}
+            className="bg-amber-50/80 border border-amber-200/90 rounded-xl p-4 shadow-xs flex items-center justify-between gap-3 cursor-pointer hover:bg-amber-100/70 transition-all group"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                <AlertTriangle className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-amber-900 truncate">
+                  Coverage Gap on {firstCriticalGap.date}
+                </div>
+                <p className="text-[11px] text-amber-800 line-clamp-1 mt-0.5">
+                  {firstCriticalGap.brandName || 'Brand'} needs backup staff
+                </p>
+              </div>
+            </div>
+            <button className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-amber-900 border border-amber-300 shadow-2xs group-hover:border-amber-400 shrink-0 flex items-center gap-1">
+              <span>Fix</span>
+              <ArrowRight className="w-3 h-3" />
+            </button>
           </div>
-          <div className="w-full bg-slate-100 rounded-full h-1.5 mt-2 overflow-hidden">
-            <div
-              className={`h-full rounded-full transition-all duration-500 ${
-                kpis.coverageHealthPercent >= 95
-                  ? 'bg-emerald-500'
-                  : kpis.coverageHealthPercent >= 80
-                  ? 'bg-amber-500'
-                  : 'bg-rose-500'
-              }`}
-              style={{ width: `${kpis.coverageHealthPercent}%` }}
-            />
+        ) : (
+          <div className="bg-emerald-50/60 border border-emerald-200/80 rounded-xl p-4 shadow-xs flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
+              <CheckCircle2 className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-xs font-bold text-emerald-900">All Shifts Covered</div>
+              <p className="text-[11px] text-emerald-700 mt-0.5">
+                Every brand has required staff scheduled
+              </p>
+            </div>
           </div>
-        </div>
+        )}
       </div>
-
-      {/* 4. Critical Coverage Gaps */}
-      <button
-        onClick={() => {
-          setFilterSeverity('CRITICAL_COVERAGE_GAP');
-          setQuickFilter('gaps');
-          setActiveTab('company');
-        }}
-        className={`p-4 rounded-xl bg-white border shadow-2xs flex flex-col justify-between text-left transition-all group cursor-pointer ${
-          kpis.criticalGapsCount > 0 ? 'border-rose-300 hover:border-rose-400 bg-rose-50/20' : 'border-slate-200/90 hover:border-slate-300'
-        }`}
-      >
-        <div className="flex items-center justify-between text-slate-500 mb-2 w-full">
-          <span className={`text-[11px] font-bold uppercase tracking-wider ${kpis.criticalGapsCount > 0 ? 'text-rose-700' : 'text-slate-500'}`}>
-            Coverage Gaps
-          </span>
-          <div className="p-1.5 rounded-lg bg-rose-50 text-rose-700 group-hover:scale-105 transition-transform">
-            <AlertTriangle className="w-3.5 h-3.5" />
-          </div>
-        </div>
-        <div>
-          <div className={`text-2xl font-extrabold tracking-tight tabular-nums ${kpis.criticalGapsCount > 0 ? 'text-rose-600' : 'text-slate-900'}`}>
-            {kpis.criticalGapsCount}
-          </div>
-          <div className="text-[11px] text-slate-500 mt-0.5 font-medium group-hover:text-rose-700 transition-colors">
-            {kpis.criticalGapsCount > 0 ? 'Click to resolve' : 'Zero unassigned'}
-          </div>
-        </div>
-      </button>
-
-      {/* 5. Rule Violations */}
-      <button
-        onClick={() => {
-          setFilterSeverity('RULE_VIOLATION');
-          setActiveTab('company');
-        }}
-        className="p-4 rounded-xl bg-white border border-slate-200/90 hover:border-amber-300 shadow-2xs flex flex-col justify-between text-left transition-all group cursor-pointer"
-      >
-        <div className="flex items-center justify-between text-slate-500 mb-2 w-full">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Labor Violations</span>
-          <div className="p-1.5 rounded-lg bg-amber-50 text-amber-700 group-hover:scale-105 transition-transform">
-            <Clock className="w-3.5 h-3.5" />
-          </div>
-        </div>
-        <div>
-          <div className="text-2xl font-extrabold text-slate-900 tracking-tight tabular-nums">{kpis.ruleViolationsCount}</div>
-          <div className="text-[11px] text-slate-500 mt-0.5 font-medium">Max 6 consecutive days</div>
-        </div>
-      </button>
-
-      {/* 6. Preference Overrides */}
-      <button
-        onClick={() => {
-          setFilterSeverity('PREFERENCE_WARNING');
-          setActiveTab('company');
-        }}
-        className="p-4 rounded-xl bg-white border border-slate-200/90 hover:border-indigo-300 shadow-2xs flex flex-col justify-between text-left transition-all group cursor-pointer"
-      >
-        <div className="flex items-center justify-between text-slate-500 mb-2 w-full">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Off Overrides</span>
-          <div className="p-1.5 rounded-lg bg-indigo-50 text-indigo-700 group-hover:scale-105 transition-transform">
-            <HeartHandshake className="w-3.5 h-3.5" />
-          </div>
-        </div>
-        <div>
-          <div className="text-2xl font-extrabold text-slate-900 tracking-tight tabular-nums">{kpis.preferenceWarningsCount}</div>
-          <div className="text-[11px] text-slate-500 mt-0.5 font-medium">Shift coverage priority</div>
-        </div>
-      </button>
     </div>
   );
 }
